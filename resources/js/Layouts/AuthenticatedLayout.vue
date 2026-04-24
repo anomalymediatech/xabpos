@@ -3,7 +3,7 @@
     <!-- Sidebar -->
     <div class="w-20 bg-gray-900 text-white flex flex-col items-center py-8">
       <div class="mb-10">
-        <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+        <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
           <span class="text-xl font-bold">X</span>
         </div>
       </div>
@@ -11,36 +11,36 @@
       <nav class="flex-1">
         <ul class="space-y-8">
           <li>
-            <a href="#" class="flex flex-col items-center text-blue-400">
+            <Link href="/pos" class="flex flex-col items-center" :class="isActive('/pos') || isActive('/') ? 'text-primary' : 'text-gray-400 hover:text-white'">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
               </svg>
-              <span class="text-xs mt-1">Home</span>
-            </a>
+              <span class="text-xs mt-1">POS</span>
+            </Link>
           </li>
           <li>
-            <a href="#" class="flex flex-col items-center text-gray-400 hover:text-white">
+            <Link href="/products" class="flex flex-col items-center" :class="isActive('/products') ? 'text-primary' : 'text-gray-400 hover:text-white'">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
               </svg>
               <span class="text-xs mt-1">Products</span>
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="#" class="flex flex-col items-center text-gray-400 hover:text-white">
+            <Link href="/categories" class="flex flex-col items-center" :class="isActive('/categories') ? 'text-primary' : 'text-gray-400 hover:text-white'">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
               </svg>
               <span class="text-xs mt-1">Categories</span>
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="#" class="flex flex-col items-center text-gray-400 hover:text-white">
+            <Link href="/reports" class="flex flex-col items-center" :class="isActive('/reports') ? 'text-primary' : 'text-gray-400 hover:text-white'">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
               </svg>
               <span class="text-xs mt-1">Reports</span>
-            </a>
+            </Link>
           </li>
         </ul>
       </nav>
@@ -91,9 +91,16 @@
 </template>
 
 <script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { useSync } from '../Core/useSync';
 
 const { isOnline } = useSync();
+const page = usePage();
+
+const isActive = (path) => {
+  return page.url === path;
+};
 </script>
 
 <style scoped>

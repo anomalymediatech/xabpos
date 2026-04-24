@@ -2,79 +2,90 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the products.
-     */
     public function index()
     {
-        $products = Product::all();
-        $categories = Category::all();
-        
-        return response()->json([
-            'products' => $products,
-            'categories' => $categories
+        return Inertia::render('Products/Index', [
+            'products' => Product::with('category')->latest()->get(),
+            'categories' => Category::all()
         ]);
     }
 
-    /**
-     * Store a newly created product in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'sku' => 'nullable|string|unique:products',
             'price' => 'required|numeric|min:0',
             'category_id' => 'required|exists:categories,id',
-            'sku' => 'required|string|max:255|unique:products',
-            'image' => 'nullable|string|max:255',
-            'stock' => 'required|integer|min:0'
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        $product = Product::create($validated);
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('products', 'public');
+            $validated['image'] = Storage::url($path);
+        }
 
-        return response()->json($product, 201);
+        Product::create($validated);
+
+        return redirect()->back()->with('message', 'Product created successfully');
     }
 
-    /**
-     * Display the specified product.
-     */
-    public function show(Product $product)
-    {
-        return response()->json($product);
-    }
-
-    /**
-     * Update the specified product in storage.
-     */
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'price' => 'sometimes|required|numeric|min:0',
-            'category_id' => 'sometimes|required|exists:categories,id',
-            'sku' => 'sometimes|required|string|max:255|unique:products,sku,' . $product->id,
-            'image' => 'nullable|string|max:255',
-            'stock' => 'sometimes|required|integer|min:0'
+            'name' => 'required|string|max:255',
+            'sku' => 'nullable|string|unique:products,sku,' . $product->id,
+            'price' => 'required|numeric|min:0',
+            'category_id' => 'required|exists:categories,id',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            // Delete old image
+            if ($product->image) {
+                $oldPath = str_replace('/storage/', '', $product->image);
+                Storage::disk('public')->delete($oldPath);
+            }
+            $path = $request->file('image')->store('products', 'public');
+            $validated['image'] = Storage::url($path);
+        }
 
         $product->update($validated);
 
-        return response()->json($product);
+        return redirect()->back()->with('message', 'Product updated successfully');
+    }
+
+    public function destroy(Product $product)
+    {
+        if ($product->image) {
+            $oldPath = str_replace('/storage/', '', $product->image);
+            Storage::disk('public')->delete($oldPath);
+        }
+        $product->delete();
+        return redirect()->back()->with('message', 'Product deleted successfully');
     }
 
     /**
-     * Remove the specified product from storage.
+     * Specialized stock adjustment method.
      */
-    public function destroy(Product $product)
+    public function adjustStock(Request $request, Product $product)
     {
-        $product->delete();
+        $validated = $request->validate([
+            'adjustment' => 'required|integer', // positive to add, negative to subtract
+        ]);
 
-        return response()->json(null, 204);
+        $product->increment('stock', $validated['adjustment']);
+
+        return redirect()->back()->with('message', 'Stock adjusted successfully');
     }
 }
